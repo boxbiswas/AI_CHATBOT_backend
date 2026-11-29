@@ -1,0 +1,90 @@
+import http from 'http';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import env from './config/env.js';
+import connectDB from './config/config.js';
+import authRoutes from './routes/authRoutes.js';
+import healthRoutes from './routes/healthRoutes.js';
+import { apiLimiter } from './middlewares/rateLimitMiddleware.js';
+import { errorHandler, notFoundHandler } from './middlewares/errorMiddleware.js';
+import { initSocketServer } from './sockets/index.js';
+
+const __filename = fileURLToPath(import.meta.url);
+
+export const allowedOrigins = [
+  ...new Set(['http://localhost:5173', 'http://127.0.0.1:5173', env.clientUrl].filter(Boolean)),
+];
+
+const app = express();
+
+if (env.nodeEnv === 'production') {
+  app.set('trust proxy', 1);
+}
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
+app.use(cookieParser());
+
+// Basic rate limiting across all API routes
+app.use('/api', apiLimiter);
+
+// Routes
+app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/auth', authRoutes);
+
+// 404 and global error handlers
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+const httpServer = http.createServer(app);
+const io = initSocketServer(httpServer, allowedOrigins);
+
+app.set('io', io);
+
+const startServer = async () => {
+  await connectDB();
+
+  httpServer.listen(env.port, () => {
+    console.log(`Server running in ${env.nodeEnv} mode on port ${env.port}`);
+  });
+};
+
+const gracefulShutdown = (signal) => {
+  console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+  httpServer.close(async () => {
+    try {
+      await mongoose.connection.close();
+      console.log('MongoDB connection closed.');
+      process.exit(0);
+    } catch (err) {
+      console.error('Error closing MongoDB connection:', err);
+      process.exit(1);
+    }
+  });
+};
+
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isDirectRun) {
+  startServer();
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+}
+
+export { app, httpServer, io, startServer };
+export default app;

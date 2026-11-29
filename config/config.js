@@ -33,9 +33,15 @@ const connectDB = async () => {
     return conn;
   } catch (err) {
     console.error('MongoDB connection error:', err.message);
-    console.error(
-      '⚠️  Action required: Whitelist your current IP address on MongoDB Atlas (Network Access -> Add IP Address).'
-    );
+    if (/bad auth|authentication failed/i.test(err.message)) {
+      console.error(
+        '⚠️  Action required: Check your Atlas Database Access username/password in MONGO_URI (and URL-encode special characters like @ as %40, or remove < > brackets).'
+      );
+    } else {
+      console.error(
+        '⚠️  Action required: Whitelist your current IP address on MongoDB Atlas (Network Access -> Add IP Address).'
+      );
+    }
     return null;
   }
 };

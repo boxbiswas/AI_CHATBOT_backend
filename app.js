@@ -8,7 +8,11 @@ import mongoose from 'mongoose';
 import env from './config/env.js';
 import connectDB from './config/config.js';
 import authRoutes from './routes/authRoutes.js';
+import conversationRoutes from './routes/conversationRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import preferencesRoutes from './routes/preferencesRoutes.js';
+import profileRoutes from './routes/profileRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
 import { apiLimiter } from './middlewares/rateLimitMiddleware.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorMiddleware.js';
 import { initSocketServer } from './sockets/index.js';
@@ -39,12 +43,15 @@ app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 app.use(cookieParser());
 
 // Basic rate limiting across all API routes
-app.use('/api', apiLimiter);
+app.use(apiLimiter);
 
 // Routes
-app.use('/api/health', healthRoutes);
-app.use('/api/auth', authRoutes);
+app.use('/health', healthRoutes);
 app.use('/auth', authRoutes);
+app.use('/profile', profileRoutes);
+app.use('/settings', settingsRoutes);
+app.use('/preferences', preferencesRoutes);
+app.use('/conversations', conversationRoutes);
 
 // 404 and global error handlers
 app.use(notFoundHandler);

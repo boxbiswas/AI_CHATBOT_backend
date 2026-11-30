@@ -9,6 +9,7 @@ import env from './config/env.js';
 import connectDB from './config/config.js';
 import authRoutes from './routes/authRoutes.js';
 import conversationRoutes from './routes/conversationRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import preferencesRoutes from './routes/preferencesRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
@@ -52,6 +53,7 @@ app.use('/profile', profileRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/preferences', preferencesRoutes);
 app.use('/conversations', conversationRoutes);
+app.use('/feedback', feedbackRoutes);
 
 // 404 and global error handlers
 app.use(notFoundHandler);

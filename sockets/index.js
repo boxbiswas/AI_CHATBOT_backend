@@ -1,4 +1,5 @@
 import { Server } from 'socket.io';
+import { authenticateSocket, registerChatHandlers } from './chatSocket.js';
 
 export const initSocketServer = (httpServer, allowedOrigins) => {
   const io = new Server(httpServer, {
@@ -9,8 +10,11 @@ export const initSocketServer = (httpServer, allowedOrigins) => {
     },
   });
 
+  io.use(authenticateSocket);
+
   io.on('connection', (socket) => {
-    console.log(`Socket connected: ${socket.id}`);
+    console.log(`Socket connected: ${socket.id} (user ${socket.user.id})`);
+    registerChatHandlers(io, socket);
 
     socket.on('disconnect', (reason) => {
       console.log(`Socket disconnected: ${socket.id} (${reason})`);

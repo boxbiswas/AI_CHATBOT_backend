@@ -101,7 +101,7 @@ Create a `.env` file in `backend/` with the following keys and replace the place
 # SERVER CONFIGURATION
 # ============================================================
 PORT=put_your_port_here
-NODE_ENV=development
+NODE_ENV=development/production
 CLIENT_URL=put_your_frontend_url_here
 
 # ============================================================
@@ -113,18 +113,18 @@ MONGO_URI=put_your_mongodb_atlas_uri_here
 # AUTHENTICATION & SECURITY (JWT)
 # ============================================================
 JWT_SECRET=put_your_strong_jwt_secret_here
-JWT_EXPIRES_IN=1d
+JWT_EXPIRES_IN=put_your_jwt_expiry_here
 
 # ============================================================
-# AI PROVIDER CONFIGURATION (Set gemini or openai)
+# AI PROVIDER CONFIGURATION
 # ============================================================
-AI_PROVIDER=gemini
+AI_PROVIDER=put_your_ai_provider_here
 GEMINI_API_KEY=put_your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=put_your_gemini_model_here
 
 OPENAI_API_KEY=put_your_openai_api_key_here
-OPENAI_BASE_URL=put_optional_openai_compatible_base_url_here
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_BASE_URL=put_your_openai_compatible_base_url_here
+OPENAI_MODEL=put_your_openai_model_here
 
 # Optional generic aliases (used if provider-specific keys above are unset)
 AI_API_KEY=put_your_ai_api_key_here
@@ -313,7 +313,7 @@ Handshake requires JWT in `socket.handshake.auth.token`, `Authorization` header,
    - Start Command: `npm start`
    - Add all environment variables from [Environment Variable Configuration](#environment-variable-configuration), setting:
      - `NODE_ENV=production`
-     - `CLIENT_URL=https://your-vercel-app.vercel.app` (supports comma-separated origins if needed)
-     - Strong random `JWT_SECRET`
-     - Your `AI_PROVIDER` (`gemini` or `openai`) and API key.
+     - `CLIENT_URL=put_your_deployed_frontend_url_here` (supports comma-separated origins if needed)
+     - `JWT_SECRET=put_your_strong_jwt_secret_here`
+     - `AI_PROVIDER` (`gemini` or `openai`), your API key, and your chosen model ID.
 3. Verify deployment by visiting `https://your-backend-domain/health`.

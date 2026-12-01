@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import dns from 'dns';
 import env from './env.js';
 
+mongoose.set('bufferCommands', false);
+
 // Fix for Windows / VPN / Cloudflare WARP environments where Node SRV DNS lookup fails
 try {
   dns.setServers(['8.8.8.8', '1.1.1.1']);

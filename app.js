@@ -20,11 +20,17 @@ import { initSocketServer } from './sockets/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
+const envClientOrigins = (env.clientUrl || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 export const allowedOrigins = [
-  ...new Set(['http://localhost:5173', 'http://127.0.0.1:5173', env.clientUrl].filter(Boolean)),
+  ...new Set(['http://localhost:5173', 'http://127.0.0.1:5173', ...envClientOrigins]),
 ];
 
 const app = express();
+app.disable('x-powered-by');
 
 if (env.nodeEnv === 'production') {
   app.set('trust proxy', 1);

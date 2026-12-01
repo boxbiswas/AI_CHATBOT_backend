@@ -106,6 +106,17 @@ const createTimedAbortController = (externalSignal, timeoutMs = DEFAULT_TIMEOUT_
   };
 };
 
+const extractProviderMessage = (err) => {
+  const raw = err?.message || '';
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.error?.message) return parsed.error.message;
+  } catch {
+    // Message is plain text, not JSON
+  }
+  return raw;
+};
+
 const mapProviderError = (err, wasTimedOut) => {
   if (err instanceof AppError) return err;
 
@@ -126,8 +137,9 @@ const mapProviderError = (err, wasTimedOut) => {
     return new AppError('AI provider authentication failed. Check your API key configuration.', 503);
   }
 
+  const cleanMessage = extractProviderMessage(err);
   return new AppError(
-    err?.message || 'AI provider is currently unavailable. Please try again later.',
+    cleanMessage || 'AI provider is currently unavailable. Please try again later.',
     503
   );
 };

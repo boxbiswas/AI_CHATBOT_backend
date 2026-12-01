@@ -35,12 +35,21 @@ const normalizeError = (err) => {
     return new AppError(`Duplicate value for ${field}`, 409);
   }
 
-  if (err?.name === 'JsonWebTokenError') {
+  if (err?.name === 'JsonWebTokenError' || err?.name === 'NotBeforeError') {
     return new AppError('Invalid authentication token', 401);
   }
 
   if (err?.name === 'TokenExpiredError') {
     return new AppError('Authentication token has expired', 401);
+  }
+
+  if (
+    err?.name === 'MongooseServerSelectionError' ||
+    err?.name === 'MongoNetworkError' ||
+    err?.name === 'MongoNotConnectedError' ||
+    /Client must be connected|before initial connection is complete/i.test(err?.message || '')
+  ) {
+    return new AppError('Database service is currently unavailable. Please try again shortly.', 503);
   }
 
   return new AppError(err?.message || 'Internal server error', err?.statusCode || 500);

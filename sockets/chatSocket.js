@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import env from '../config/env.js';
 import { Message, User } from '../models/index.js';
 import Conversation from '../models/Conversation.js';
@@ -85,6 +86,14 @@ export const registerChatHandlers = (io, socket) => {
   // Join an owned conversation room
   socket.on('chat:join', async (payload = {}, ack) => {
     try {
+      if (mongoose.connection.readyState !== 1) {
+        return emitChatError(
+          socket,
+          { message: 'Database service is currently unavailable', statusCode: 503 },
+          ack
+        );
+      }
+
       const { conversationId } = payload || {};
       if (!conversationId || !OBJECT_ID_REGEX.test(String(conversationId))) {
         return emitChatError(socket, { message: 'Invalid conversation ID', statusCode: 400 }, ack);
@@ -155,6 +164,18 @@ export const registerChatHandlers = (io, socket) => {
           conversationId,
           message: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)`,
           statusCode: 400,
+        },
+        ack
+      );
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return emitChatError(
+        socket,
+        {
+          conversationId,
+          message: 'Database service is currently unavailable',
+          statusCode: 503,
         },
         ack
       );
